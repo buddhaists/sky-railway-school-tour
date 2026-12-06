@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { mat, basic, labelTexture } from './lowpoly.js';
+import { mat, basic, glow, labelTexture } from './lowpoly.js';
 
 /** 共用幾何體：所有方塊、圓柱都從這裡縮放取用，減少記憶體 */
 export const G = {
@@ -16,8 +16,8 @@ export const G = {
   body: new THREE.CylinderGeometry(0.17, 0.22, 0.52, 6),
 };
 
-export function Box({ s = [1, 1, 1], color, ...rest }) {
-  return <mesh geometry={G.box} material={mat(color)} scale={s} {...rest} />;
+export function Box({ s = [1, 1, 1], color, lit, ...rest }) {
+  return <mesh geometry={G.box} material={lit ? glow(color) : mat(color)} scale={s} {...rest} />;
 }
 
 /** 雙面招牌：正反兩面都看得到正確方向的文字 */
@@ -86,7 +86,7 @@ export function Building({ w = 2, d = 1.6, h = 1.4, color = '#fff4e0', roof = '#
       <mesh geometry={G.cone4} material={mat(roof)} scale={[w + 0.25, roofH, d + 0.25]} position={[0, h + roofH / 2, 0]} />
       <Box s={[0.42, 0.72, 0.05]} color={door} position={[0, 0.36, d / 2 + 0.02]} />
       {wins.map((x) => (
-        <Box key={x} s={[0.36, 0.36, 0.05]} color="#5fb6e8" position={[x, h * 0.6, d / 2 + 0.02]} />
+        <Box key={x} s={[0.36, 0.36, 0.05]} color="#5fb6e8" lit position={[x, h * 0.6, d / 2 + 0.02]} />
       ))}
       {children}
     </group>
@@ -131,7 +131,7 @@ export function Lamp(props) {
   return (
     <group {...props}>
       <mesh geometry={G.cyl6} material={mat('#56607a')} scale={[0.04, 1.5, 0.04]} position={[0, 0.75, 0]} />
-      <mesh geometry={G.ico} material={basic('#fff3b0')} scale={0.13} position={[0, 1.55, 0]} />
+      <mesh geometry={G.ico} material={glow('#fff3b0', '#ffe9a0', 2.4)} scale={0.13} position={[0, 1.55, 0]} />
     </group>
   );
 }

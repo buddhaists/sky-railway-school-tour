@@ -7,7 +7,9 @@ import { Island, StationLabel, WaterTicker } from './Island.jsx';
 import { PROPS } from './Props.jsx';
 import { Track } from './Track.jsx';
 import { Train } from './Train.jsx';
-import { Sky, CloudSea, PassClouds, Airships, HORIZON, SUN_DIR } from './Atmosphere.jsx';
+import { Sky, CloudSea, PassClouds, Airships, HORIZON } from './Atmosphere.jsx';
+import { TimeOfDay } from './TimeOfDay.jsx';
+import { PostFX } from './PostFX.jsx';
 import { CameraRig, INTRO_PATH } from './CameraRig.jsx';
 import { Tree, Building } from './parts.jsx';
 
@@ -67,7 +69,7 @@ function ShadowSetup({ enabled }) {
   return null;
 }
 
-function Scene({ phase, current, travel, doorsOpen, reduced, skipSignal, onIntroDone, onArrive, onSelect, isMobile, overlay }) {
+function Scene({ phase, current, travel, doorsOpen, reduced, skipSignal, onIntroDone, onArrive, onSelect, isMobile, overlay, timeKey }) {
   const net = useMemo(() => buildNetwork(stations, edges), []);
   const trainCtrl = useMemo(() => ({ pos: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), moving: false }), []);
   const cloudCenters = useMemo(
@@ -94,22 +96,7 @@ function Scene({ phase, current, travel, doorsOpen, reduced, skipSignal, onIntro
   return (
     <>
       <fog attach="fog" args={[HORIZON, 80, 340]} />
-      <hemisphereLight args={['#dcefff', '#ffd9a8', 0.85]} />
-      <directionalLight
-        position={SUN_DIR.clone().multiplyScalar(120)}
-        color="#fff0d8"
-        intensity={1.45}
-        castShadow={!isMobile}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-75}
-        shadow-camera-right={75}
-        shadow-camera-top={60}
-        shadow-camera-bottom={-60}
-        shadow-camera-near={10}
-        shadow-camera-far={320}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.05}
-      />
+      <TimeOfDay timeKey={timeKey} reduced={reduced} shadows={!isMobile} />
       <Sky />
       <CloudSea count={isMobile ? 170 : 300} reduced={reduced} />
       <PassClouds centers={cloudCenters} />
@@ -164,6 +151,7 @@ function Scene({ phase, current, travel, doorsOpen, reduced, skipSignal, onIntro
         overlay={overlay}
       />
       <ShadowSetup enabled={!isMobile} />
+      {!isMobile && <PostFX />}
     </>
   );
 }

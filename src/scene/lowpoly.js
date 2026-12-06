@@ -12,15 +12,93 @@ export function rng(seed) {
   };
 }
 
+/** 全場共用的動態參數：時間（風、水）與夜間發光強度（0 = 白天，1 = 深夜） */
+export const shared = { uTime: { value: 0 }, uGlow: { value: 0 } };
+
+const NOISE = /* glsl */ `
+  varying vec3 vWPos;
+  float hash31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+  float vnoise(vec3 p){
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    return mix(mix(mix(hash31(i), hash31(i + vec3(1,0,0)), f.x), mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x), mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y), f.z);
+  }`;
+
+/** 黏土微縮質感：依世界座標疊兩層噪點，讓平面色塊有手捏模型的顆粒感；glow 版本入夜會自己發光 */
+function clay(m, glow = false) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uGlow = shared.uGlow;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec4 clayP = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          clayP = instanceMatrix * clayP;
+        #endif
+        vWPos = (modelMatrix * clayP).xyz;`,
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform float uGlow;\n${NOISE}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float grain = vnoise(vWPos * 7.) * .55 + vnoise(vWPos * 1.8) * .45;
+        diffuseColor.rgb *= .9 + grain * .18;`,
+      )
+      .replace('#include <emissivemap_fragment>', glow ? '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uGlow;' : '#include <emissivemap_fragment>');
+  };
+  m.customProgramCacheKey = () => (glow ? 'clay-glow' : 'clay');
+  return m;
+}
+
 const matCache = new Map();
-/** 共用的低多邊形材質（平面著色） */
+/** 共用的低多邊形材質（平面著色 + 黏土顆粒） */
 export function mat(color, extra) {
   const key = color + (extra ? JSON.stringify(extra) : '');
   if (!matCache.has(key)) {
-    matCache.set(key, new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra }));
+    matCache.set(key, clay(new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.9, metalness: 0, ...extra })));
   }
   return matCache.get(key);
 }
+
+/** 入夜會亮起來的材質：窗戶、月台燈條、車廂窗 */
+export function glow(color, light = '#ffd98a', k = 1.6) {
+  const key = `glow|${color}|${light}|${k}`;
+  if (!matCache.has(key)) {
+    matCache.set(key, clay(new THREE.MeshStandardMaterial({ color, emissive: light, emissiveIntensity: k, flatShading: true, roughness: 0.5, metalness: 0 }), true));
+  }
+  return matCache.get(key);
+}
+
+/** 列車頭燈光束（夜間才看得到） */
+function beamTexture() {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, '#fff6d8');
+  g.addColorStop(0.35, '#7a6a48');
+  g.addColorStop(1, '#000000');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 4, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+export const beamMat = new THREE.MeshBasicMaterial({
+  map: beamTexture(),
+  color: '#ffffff',
+  transparent: true,
+  opacity: 0,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  toneMapped: false,
+});
 
 const basicCache = new Map();
 export function basic(color) {

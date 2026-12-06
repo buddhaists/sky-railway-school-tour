@@ -15,6 +15,8 @@ export const siteInfo = {
   notice:
     '本網站為通用示範內容。處室位置、門牌規則與接送方式，請依各校實際規劃修改 src/data/siteData.js。',
   mascot: '雲朵列車長',
+  /** QR code 站牌要連到的正式網址（換主機時改這裡；留空就用目前網址） */
+  publicUrl: 'https://buddhaists.github.io/sky-railway-school-tour/',
 };
 
 export const lines = {
@@ -279,4 +281,22 @@ export const ui = {
   noWebgl: '這台裝置無法顯示 3D 畫面，已為你切換到純文字親子閱讀模式。',
   collapse: '收合說明',
   expand: '展開說明',
+  options: '選項',
+  bpmf: '注音',
+  bpmfOn: '開啟注音',
+  bpmfOff: '關閉注音',
+  sound: '音效',
+  time: '時間',
+  times: { auto: '自動', dawn: '清晨', day: '白天', dusk: '黃昏', night: '夜晚' },
+  timeAutoHint: '自動會依照台灣現在的時間變換天色。',
+  qrLink: '列印 QR code 站牌（給老師）',
+  qrTitle: 'QR code 實地站牌',
+  qrHint: '把站牌印出來，貼在學校真正的位置（例如健康中心門口）。新生用平板或手機掃描，就能直接搭到這一站，還能蓋一枚「實地章」。',
+  qrScan: '掃一掃，搭上天空列車！',
+  print: '列印站牌',
+  printBlocked: '這個視窗不能直接列印，請用瀏覽器選單的「列印」。',
+  fromQr: (no, name) => `你找到第 ${no} 站「${name}」的站牌了！`,
+  startAt: (no) => `上車前往第 ${no} 站`,
+  fieldStamp: '實地章',
+  fieldGot: (name) => `你在現場找到「${name}」的站牌，獲得一枚實地章！`,
 };

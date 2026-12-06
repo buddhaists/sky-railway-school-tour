@@ -48,9 +48,9 @@ export function CameraRig({ phase, current, stations, trainCtrl, reduced, skipSi
   };
 
   const introCurve = useMemo(() => {
-    const end = viewFor(stations[0]).pos;
+    const end = viewFor(station || stations[0]).pos;
     return new THREE.CatmullRomCurve3([...INTRO_PATH.map((p) => new THREE.Vector3(...p)), end], false, 'centripetal');
-  }, [stations, isMobile]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stations, isMobile, station]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!controls) return;
@@ -113,7 +113,7 @@ export function CameraRig({ phase, current, stations, trainCtrl, reduced, skipSi
       s.introT = Math.min(1, s.introT + dt / INTRO_SECONDS);
       const e = s.introT < 0.5 ? 2 * s.introT * s.introT : 1 - (-2 * s.introT + 2) ** 2 / 2;
       introCurve.getPointAt(e, tmp.pos);
-      const v = viewFor(stations[0]);
+      const v = viewFor(station || stations[0]);
       tmp.tgt.set(-10, -4, 0).lerp(v.tgt, Math.min(1, e * 1.4));
       camera.position.copy(tmp.pos);
       s.look.lerp(tmp.tgt, 1 - Math.exp(-dt * 4));

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { stations, lines, ui } from '../data/siteData.js';
 import { Mascot } from './Mascot.jsx';
 import { stationSpeech } from '../hooks/useSpeech.js';
+import { sound } from '../sound.js';
 
 const byNo = Object.fromEntries(stations.map((s) => [s.no, s]));
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
@@ -21,7 +22,11 @@ export function Quiz({ task, idPrefix }) {
             type="button"
             className={`opt${pick === i ? (ok ? ' is-right' : ' is-wrong') : ''}`}
             aria-pressed={pick === i}
-            onClick={() => setPick(i)}
+            onClick={() => {
+              setPick(i);
+              if (i === task.answer) sound.right();
+              else sound.wrong();
+            }}
           >
             {o}
           </button>

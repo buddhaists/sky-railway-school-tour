@@ -171,7 +171,7 @@ function Classroom() {
           <group key={x} position={[x, 0, 0.77]}>
             <Box s={[0.45, 0.8, 0.04]} color="#5aa0e8" position={[0, 0.4, 0]} />
             <Sign text={`10${i + 1}`} h={0.24} position={[0, 1.1, 0.02]} bg="#1c2a4a" fg="#ffffff" />
-            <Box s={[0.36, 0.36, 0.04]} color="#bfe6ff" position={[0.62, 0.95, 0]} />
+            <Box s={[0.36, 0.36, 0.04]} color="#bfe6ff" lit position={[0.62, 0.95, 0]} />
           </group>
         ))}
         <Person position={[-0.7, 0, 1.15]} shirt="#ff8fb1" kid />
@@ -180,6 +180,7 @@ function Classroom() {
       {/* 洗手間與飲水機 */}
       <group position={at(194, 5.1)} rotation={[0, faceOut(14), 0]}>
         <Box s={[1.7, 1.2, 1.1]} color="#e9f6ff" position={[0, 0.6, 0]} />
+        <Box s={[1.2, 0.18, 0.04]} color="#d6efff" lit position={[0, 1.05, 0.56]} />
         <Box s={[1.85, 0.12, 1.25]} color="#7fa8c9" position={[0, 1.26, 0]} />
         <Sign text="男" h={0.32} position={[-0.42, 0.85, 0.57]} bg="#2f7fe0" fg="#ffffff" />
         <Sign text="女" h={0.32} position={[0.42, 0.85, 0.57]} bg="#e8475a" fg="#ffffff" />

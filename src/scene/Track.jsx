@@ -1,6 +1,6 @@
 import { useMemo, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { mat } from './lowpoly.js';
+import { mat, glow } from './lowpoly.js';
 import { G, Box, Sign } from './parts.jsx';
 import { lines } from '../data/siteData.js';
 
@@ -91,6 +91,7 @@ function Platform({ station, point, axis, hub }) {
         )),
       )}
       <Box s={[len - 0.6, 0.12, 2.3]} color={lineColor} position={[0, 1.85, 0]} />
+      <mesh geometry={G.box} material={glow('#fff8e6', '#fff1c4', 2)} scale={[len - 1.2, 0.04, 0.5]} position={[0, 1.77, 0]} />
       {hub && (
         <>
           <Box s={[len - 0.6, 0.06, 0.4]} color={lines.learn.color} position={[0, 1.94, -0.5]} />
@@ -100,7 +101,7 @@ function Platform({ station, point, axis, hub }) {
       <Sign text={`第 ${station.no} 站　${station.name}`} h={0.34} position={[0, 1.55, 0]} bg="#ffffff" fg="#1c2a4a" border={lineColor} />
       {/* 無障礙電梯 */}
       <group position={[-1.6, 0, -width / 2 - 0.75]}>
-        <Box s={[1, h + 1.9, 1]} color="#bfe6ff" position={[0, (h + 1.9) / 2 - h - 0.1, 0]} />
+        <mesh geometry={G.box} material={glow('#bfe6ff', '#cfeaff', 0.9)} scale={[1, h + 1.9, 1]} position={[0, (h + 1.9) / 2 - h - 0.1, 0]} />
         <Box s={[1.1, 0.12, 1.1]} color="#2f7fe0" position={[0, 1.85, 0]} />
         <Box s={[0.5, 0.75, 0.04]} color="#8a96a8" position={[0, -h + 0.28, -0.52]} />
         <Box s={[1.2, 0.12, 0.6]} color="#e4ddd2" position={[0, -0.2, 0.55]} />

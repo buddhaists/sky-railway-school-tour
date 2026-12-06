@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { mat, basic } from './lowpoly.js';
+import { mat, basic, glow, beamMat } from './lowpoly.js';
 import { G, Box } from './parts.jsx';
 
 const SPACING = 1.9; // 車廂間距
+const BEAM = new THREE.ConeGeometry(1.1, 5.2, 10, 1, true); // 夜間頭燈光束
 const OFFSETS = [SPACING, 0, -SPACING];
 const BODY = '#f45b4f';
 const ROOF = '#ffd166';
@@ -22,7 +23,7 @@ function Car({ cab, carRef, doorRefs }) {
         <Box s={[1, 0.82, len]} color={BODY} position={[0, 0.6, zc]} />
         <Box s={[1.04, 0.1, len + 0.04]} color={ROOF} position={[0, 1.06, zc]} />
         <Box s={[1.03, 0.08, len + 0.02]} color="#ffffff" position={[0, 0.33, zc]} />
-        <Box s={[1.04, 0.24, len - 0.3]} color={WINDOW} position={[0, 0.8, zc]} />
+        <mesh geometry={G.box} material={glow(WINDOW, '#ffd98a', 1.4)} scale={[1.04, 0.24, len - 0.3]} position={[0, 0.8, zc]} />
         {cab && (
           <>
             <Box s={[0.96, 0.5, 0.42]} color={BODY} position={[0, 0.45, 0.78]} />
@@ -30,6 +31,7 @@ function Car({ cab, carRef, doorRefs }) {
             <mesh geometry={G.ico} material={basic('#fff6b0')} scale={0.08} position={[-0.3, 0.5, 1.0]} />
             <mesh geometry={G.ico} material={basic('#fff6b0')} scale={0.08} position={[0.3, 0.5, 1.0]} />
             <Box s={[0.97, 0.06, 0.44]} color="#ffffff" position={[0, 0.33, 0.78]} />
+            {cab === 'front' && <mesh geometry={BEAM} material={beamMat} position={[0, 0.5, 3.6]} rotation={[-Math.PI / 2 + 0.07, 0, 0]} />}
           </>
         )}
         {[-0.5, 0.5].map((z) => (

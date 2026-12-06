@@ -7,7 +7,7 @@ import { G, Box } from './parts.jsx';
 export const HORIZON = '#ffe3bd';
 
 /* ---------- 天空：漸層球 + 暖陽 ---------- */
-const skyMat = new THREE.ShaderMaterial({
+export const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
   fog: false,
@@ -25,44 +25,17 @@ const skyMat = new THREE.ShaderMaterial({
     }`,
 });
 
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,250,220,1)');
-  g.addColorStop(0.25, 'rgba(255,236,170,0.75)');
-  g.addColorStop(1, 'rgba(255,220,150,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-export const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.56).normalize();
-
 export function Sky() {
-  const glow = useMemo(glowTexture, []);
-  const sunPos = SUN_DIR.clone().multiplyScalar(520);
   return (
-    <group>
-      <mesh material={skyMat} renderOrder={-1}>
-        <sphereGeometry args={[700, 32, 16]} />
-      </mesh>
-      <sprite position={sunPos} scale={[190, 190, 1]}>
-        <spriteMaterial map={glow} fog={false} transparent depthWrite={false} toneMapped={false} />
-      </sprite>
-      <mesh position={sunPos}>
-        <icosahedronGeometry args={[16, 1]} />
-        <meshBasicMaterial color="#fff7d6" fog={false} toneMapped={false} />
-      </mesh>
-    </group>
+    <mesh material={skyMat} renderOrder={-1} userData={{ noShadow: true }}>
+      <sphereGeometry args={[700, 32, 16]} />
+    </mesh>
   );
 }
 
 /* ---------- 雲海：大量低多邊形雲朵，緩緩飄動 ---------- */
-const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#aebbd0', flatShading: true });
+export const seaFloorMat = new THREE.MeshBasicMaterial({ color: '#eef4fb' });
+export const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#aebbd0', flatShading: true });
 export function CloudSea({ count = 240, reduced }) {
   const ref = useRef();
   const items = useMemo(() => {
@@ -102,14 +75,14 @@ export function CloudSea({ count = 240, reduced }) {
       <instancedMesh ref={ref} args={[G.ico1, cloudMat, count]} frustumCulled={false} userData={{ noShadow: true }} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -17.4, 0]} userData={{ noShadow: true }}>
         <planeGeometry args={[1400, 1400]} />
-        <meshBasicMaterial color="#eef4fb" />
+        <primitive object={seaFloorMat} attach="material" />
       </mesh>
     </group>
   );
 }
 
 /* ---------- 可以穿過的雲團：列車與鏡頭會從中間穿過去 ---------- */
-const puffMat = new THREE.MeshLambertMaterial({
+export const puffMat = new THREE.MeshLambertMaterial({
   color: '#ffffff',
   emissive: '#b9c5d8',
   flatShading: true,

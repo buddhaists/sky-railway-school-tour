@@ -23,7 +23,7 @@ const store = {
 };
 
 /** 純文字親子閱讀模式：不需要 3D，也適合螢幕報讀軟體與列印 */
-export function TextMode({ current, visited, notice, onBack, canGo3d, speech }) {
+export function TextMode({ current, visited, field = [], notice, onBack, onQr, canGo3d, speech, bpmf, setBpmf }) {
   const [size, setSize] = useState(() => store.get('skyrail-size', 1));
   const [checked, setChecked] = useState(() => store.get('skyrail-check', []));
 
@@ -49,6 +49,9 @@ export function TextMode({ current, visited, notice, onBack, canGo3d, speech }) 
           </button>
           <button type="button" className="btn ghost sm" onClick={() => setSize((s) => Math.min(1.5, +(s + 0.1).toFixed(1)))} aria-label="字變大">
             A＋
+          </button>
+          <button type="button" className="btn ghost sm" aria-pressed={bpmf} onClick={() => setBpmf(!bpmf)}>
+            {ui.bpmf}
           </button>
           {canGo3d && (
             <button type="button" className="btn primary sm" onClick={onBack}>
@@ -80,6 +83,7 @@ export function TextMode({ current, visited, notice, onBack, canGo3d, speech }) 
                 <span className="tm-role">
                   {s.role}・{lines[s.line].name}
                   {visited.includes(s.id) ? '・已集章' : ''}
+                  {field.includes(s.id) ? `・${ui.fieldStamp}` : ''}
                 </span>
               </li>
             ))}
@@ -168,6 +172,13 @@ export function TextMode({ current, visited, notice, onBack, canGo3d, speech }) 
         </section>
 
         <p className="tm-small tm-foot">{siteInfo.notice}</p>
+        {onQr && (
+          <p className="tm-foot">
+            <button type="button" className="link-btn" onClick={onQr}>
+              {ui.qrLink}
+            </button>
+          </p>
+        )}
       </main>
     </div>
   );

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mat, rough, rng, waterTexture, labelTexture } from './lowpoly.js';
 import { G } from './parts.jsx';
 
-const waterMat = new THREE.MeshBasicMaterial({
+export const waterMat = new THREE.MeshBasicMaterial({
   map: waterTexture(),
   transparent: true,
   opacity: 0.88,
@@ -12,7 +12,7 @@ const waterMat = new THREE.MeshBasicMaterial({
   depthWrite: false,
   toneMapped: false,
 });
-const riverMat = new THREE.MeshBasicMaterial({ color: '#69c8f2', toneMapped: false });
+export const riverMat = new THREE.MeshBasicMaterial({ color: '#69c8f2', toneMapped: false });
 const mistMat = new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true, transparent: true, opacity: 0.85 });
 
 /** 所有瀑布共用同一張貼圖，只要捲動一次 */
